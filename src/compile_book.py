@@ -67,11 +67,10 @@ for sec in doc.sections:
     sec.right_margin = Inches(0.95)
 
 # Page 1: Title Page
-add_rich_para(doc, fm["title_page"]["invocation"], 14, (139, 69, 19), WD_ALIGN_PARAGRAPH.CENTER, 24, 60, bold_all=True)
-add_rich_para(doc, fm["title_page"]["sanskrit_title"], 26, (128, 0, 32), WD_ALIGN_PARAGRAPH.CENTER, 12, 20, bold_all=True)
-add_rich_para(doc, fm["title_page"]["gujarati_title"], 20, (128, 0, 32), WD_ALIGN_PARAGRAPH.CENTER, 28, 0, bold_all=True)
-add_rich_para(doc, fm["title_page"]["author"], 13, (40, 40, 80), WD_ALIGN_PARAGRAPH.CENTER, 24, 10, bold_all=True)
-add_rich_para(doc, fm["title_page"]["subtitle"], 11.5, (60, 60, 60), WD_ALIGN_PARAGRAPH.CENTER, 12, 20)
+add_rich_para(doc, fm["title_page"]["invocation"], 12.5, (139, 69, 19), WD_ALIGN_PARAGRAPH.CENTER, 40, 10, bold_all=True)
+add_rich_para(doc, fm["title_page"]["author"], 12.5, (40, 40, 80), WD_ALIGN_PARAGRAPH.CENTER, 18, 60, bold_all=True)
+add_rich_para(doc, fm["title_page"]["sanskrit_title"], 26, (128, 0, 32), WD_ALIGN_PARAGRAPH.CENTER, 16, 10, bold_all=True)
+add_rich_para(doc, fm["title_page"]["subtitle"], 13, (60, 40, 20), WD_ALIGN_PARAGRAPH.CENTER, 14, 10, bold_all=True)
 doc.add_page_break()
 
 # Page 2: Single Mangala Shloka Page
@@ -100,40 +99,56 @@ toc_items = [
     "१. मुखपृष्ठ (ગ્રંથનું નામ)",
     "२. मङ्गलश्लोकः",
     "३. ગ્રંથ પ્રસ્તાવના : ભક્તિરસ અને સ્વસંવેદનના મહાસાગરમાં પ્રવેશ",
-    "૪. ગ્રંથ પરિચય : શૈલી, શાસ્ત્રીય બંધારણ અને ભાવાર્થનું વિશ્લેષણ",
+    "૪. ગ્રંથ-પ્રવેશ : આ ગ્રંથને કેવી રીતે વાંચવો અને જીવવો?",
+    "५. मङ्गलाचरणम् — परमरसवृत्तिप्रारम्भः (७ श्लोकाः)",
 ]
 for t in toc_items:
     add_rich_para(doc, t, 11, (30, 30, 70), WD_ALIGN_PARAGRAPH.LEFT, 4, bold_all=True)
 for s in shlokas:
     add_rich_para(doc, f"શ્લોક {s['num']} : {s['title']}", 10.5, (30, 30, 35), WD_ALIGN_PARAGRAPH.LEFT, 3, left_indent=0.2)
-add_rich_para(doc, "પરિશિષ્ટ ૧ : મૂળ પરમાત્મપંચવિંશતિકા (સંપૂર્ણ ૨૫ શ્લોકો અને ૪–૫ પંક્તિનો ભાવાનુવાદ)", 11, (128, 0, 32), WD_ALIGN_PARAGRAPH.LEFT, 4, 6, bold_all=True)
-add_rich_para(doc, "પરિશિષ્ટ ૨ : પરમાત્મપંચવિંશતિકા — સંપૂર્ણ ૨૫ ગુર્જર કાવ્ય (દોહરા)", 11, (128, 0, 32), WD_ALIGN_PARAGRAPH.LEFT, 4, 2, bold_all=True)
+add_rich_para(doc, "પરિશિષ્ટ ૧ : મૂળ પરમાત્મપંચવિંશતિકા (સંપૂર્ણ ૨૫ શ્લોકો અને યશોરશ્મિ ભાવાનુવાદ)", 11, (128, 0, 32), WD_ALIGN_PARAGRAPH.LEFT, 4, 6, bold_all=True)
+add_rich_para(doc, "પરિશિષ્ટ ૨ : પરમાત્મપંચવિંશતિકા — સંપૂર્ણ ૨૫ ગુર્જર કાવ્ય", 11, (128, 0, 32), WD_ALIGN_PARAGRAPH.LEFT, 4, 2, bold_all=True)
 doc.add_page_break()
+
+# 7 Mangalacharana Shlokas at start of commentary
+if "mangalacharana" in fm:
+    add_rich_para(doc, fm["mangalacharana"]["title"], 15, (128, 0, 32), WD_ALIGN_PARAGRAPH.CENTER, 12, 4, bold_all=True)
+    for m_sh in fm["mangalacharana"]["shlokas"]:
+        pm = add_rich_para(doc, m_sh["sa"], 12.5, (20, 20, 90), WD_ALIGN_PARAGRAPH.CENTER, 4, 4, bold_all=True)
+        shade_para(pm, "FDF6E3")
+        add_rich_para(doc, m_sh["gu"], 10.5, (50, 50, 55), WD_ALIGN_PARAGRAPH.CENTER, 8, 2)
+    doc.add_page_break()
+
+def format_prayog(i, pr):
+    if ":" in pr:
+        head, tail = pr.split(":", 1)
+        return f"**{i}. {head.strip()}:**{tail}"
+    return f"**{i}.** {pr}"
 
 # Shlokas 1 to 25
 for idx, s in enumerate(shlokas):
     add_rich_para(doc, f"શ્લોક {s['num']}", 11, (139, 69, 19), WD_ALIGN_PARAGRAPH.CENTER, 2, 0, bold_all=True)
     add_rich_para(doc, s["title"], 14.5, (128, 0, 32), WD_ALIGN_PARAGRAPH.CENTER, 12, 0, bold_all=True)
 
-    add_rich_para(doc, "संस्कृत अवतरणिका", 11.5, (128, 0, 32), WD_ALIGN_PARAGRAPH.LEFT, 4, 6, bold_all=True)
+    add_rich_para(doc, "अवतरणिका", 11.5, (128, 0, 32), WD_ALIGN_PARAGRAPH.LEFT, 4, 6, bold_all=True)
     add_rich_para(doc, s["avataranika_sa"], 11, (30, 30, 35), WD_ALIGN_PARAGRAPH.JUSTIFY, 8)
 
-    add_rich_para(doc, "અવતરણિકાનો ગુજરાતી અનુવાદ", 11.5, (0, 90, 90), WD_ALIGN_PARAGRAPH.LEFT, 4, 4, bold_all=True)
+    add_rich_para(doc, "અવતરણિકાનો અનુવાદ", 11.5, (0, 90, 90), WD_ALIGN_PARAGRAPH.LEFT, 4, 4, bold_all=True)
     add_rich_para(doc, s["avataranika_gu"], 11, (30, 30, 35), WD_ALIGN_PARAGRAPH.JUSTIFY, 10)
 
-    add_rich_para(doc, "मूल संस्कृत श्लोकः", 11.5, (128, 0, 32), WD_ALIGN_PARAGRAPH.CENTER, 4, 6, bold_all=True)
+    add_rich_para(doc, "मूल श्लोकः", 11.5, (128, 0, 32), WD_ALIGN_PARAGRAPH.CENTER, 4, 6, bold_all=True)
     ps = add_rich_para(doc, s["shloka"], 13, (20, 20, 90), WD_ALIGN_PARAGRAPH.CENTER, 10, 2, bold_all=True)
     shade_para(ps, "FDF6E3")
 
-    add_rich_para(doc, "ગુર્જર કાવ્ય (દોહરો)", 11.5, (139, 69, 19), WD_ALIGN_PARAGRAPH.CENTER, 4, 4, bold_all=True)
+    add_rich_para(doc, "ગુર્જર કાવ્ય", 11.5, (139, 69, 19), WD_ALIGN_PARAGRAPH.CENTER, 4, 4, bold_all=True)
     pk = add_rich_para(doc, s["gurjar_kavya"], 11, (60, 30, 10), WD_ALIGN_PARAGRAPH.CENTER, 10, 2, italic_all=True)
     shade_para(pk, "F5F9F5")
 
-    add_rich_para(doc, "સરળ ભાવાનુવાદ", 11.5, (0, 90, 90), WD_ALIGN_PARAGRAPH.LEFT, 4, 4, bold_all=True)
+    add_rich_para(doc, "યશોરશ્મિ ભાવાનુવાદ", 11.5, (0, 90, 90), WD_ALIGN_PARAGRAPH.LEFT, 4, 4, bold_all=True)
     pb = add_rich_para(doc, s["bhavanuvada"], 11, (30, 30, 35), WD_ALIGN_PARAGRAPH.LEFT, 10, left_indent=0.15)
     set_borders(pb, "006666", "6")
 
-    add_rich_para(doc, "संस्कृत वृत्तिः (अन्वयार्थ-क्रमेण)", 12, (128, 0, 32), WD_ALIGN_PARAGRAPH.LEFT, 6, 8, bold_all=True)
+    add_rich_para(doc, "परमरसवृत्तिः", 12, (128, 0, 32), WD_ALIGN_PARAGRAPH.LEFT, 6, 8, bold_all=True)
     for blk in s["vritti_sa"].split("\n\n"):
         if blk.strip().startswith(">"):
             q = "\n".join([line.lstrip("> ").strip() for line in blk.splitlines()])
@@ -143,7 +158,7 @@ for idx, s in enumerate(shlokas):
         else:
             add_rich_para(doc, blk.strip(), 11, (30, 30, 35), WD_ALIGN_PARAGRAPH.JUSTIFY, 7)
 
-    add_rich_para(doc, "સંસ્કૃત વૃત્તિનો ગુજરાતી અનુવાદ", 12, (0, 90, 90), WD_ALIGN_PARAGRAPH.LEFT, 6, 8, bold_all=True)
+    add_rich_para(doc, "પરમરસવૃત્તિનો અનુવાદ", 12, (0, 90, 90), WD_ALIGN_PARAGRAPH.LEFT, 6, 8, bold_all=True)
     for blk in s["vritti_gu"].split("\n\n"):
         if blk.strip().startswith(">"):
             q = "\n".join([line.lstrip("> ").strip() for line in blk.splitlines()])
@@ -156,7 +171,7 @@ for idx, s in enumerate(shlokas):
     add_rich_para(doc, "વ્યાવહારિક સાધના ખંડ", 12, (128, 0, 32), WD_ALIGN_PARAGRAPH.LEFT, 6, 8, bold_all=True)
     add_rich_para(doc, "૩ સાધના પ્રયોગો :", 11, (139, 69, 19), WD_ALIGN_PARAGRAPH.LEFT, 3, 2, bold_all=True)
     for i, pr in enumerate(s["sadhana_prayog"], 1):
-        add_rich_para(doc, f"{i}. {pr}", 10.5, (30, 30, 35), WD_ALIGN_PARAGRAPH.LEFT, 3, left_indent=0.2)
+        add_rich_para(doc, format_prayog(i, pr), 10.5, (30, 30, 35), WD_ALIGN_PARAGRAPH.LEFT, 3, left_indent=0.2)
 
     add_rich_para(doc, "૫ આત્મપ્રશ્નો :", 11, (139, 69, 19), WD_ALIGN_PARAGRAPH.LEFT, 3, 6, bold_all=True)
     for i, pq in enumerate(s["atmaprashna"], 1):
@@ -299,11 +314,10 @@ html_parts = [f"""<!DOCTYPE html>
 # Page 1
 html_parts.append(f"""
 <div class="title-page page-break">
-  <div class="invocation">{md_to_html(fm["title_page"]["invocation"])}</div>
-  <div class="main-title-sa">{md_to_html(fm["title_page"]["sanskrit_title"])}</div>
-  <div class="main-title-gu">{md_to_html(fm["title_page"]["gujarati_title"])}</div>
-  <div class="author">{md_to_html(fm["title_page"]["author"])}</div>
-  <div class="subtitle">{md_to_html(fm["title_page"]["subtitle"])}</div>
+  <div class="invocation" style="font-size:12.5pt; line-height:1.7; margin-bottom:70px;">{md_to_html(fm["title_page"]["invocation"])}</div>
+  <div class="author" style="font-size:12.5pt; margin-bottom:18px;">{md_to_html(fm["title_page"]["author"])}</div>
+  <div class="main-title-sa" style="margin-bottom:16px;">{md_to_html(fm["title_page"]["sanskrit_title"])}</div>
+  <div class="subtitle" style="font-size:13pt; font-weight:bold; color:#3c2814; line-height:1.6;">{md_to_html(fm["title_page"]["subtitle"])}</div>
 </div>
 """)
 
@@ -335,38 +349,52 @@ for t in toc_items:
     html_parts.append(f"<li><strong>{md_to_html(t)}</strong></li>")
 for s in shlokas:
     html_parts.append(f'<li class="toc-sub">શ્લોક {s["num"]} : {md_to_html(s["title"])}</li>')
-html_parts.append('<li><strong>પરિશિષ્ટ ૧ : મૂળ પરમાત્મપંચવિંશતિકા (સંપૂર્ણ ૨૫ શ્લોકો અને ભાવાનુવાદ)</strong></li>')
-html_parts.append('<li><strong>પરિશિષ્ટ ૨ : પરમાત્મપંચવિંશતિકા — સંપૂર્ણ ૨૫ ગુર્જર કાવ્ય (દોહરા)</strong></li>')
+html_parts.append('<li><strong>પરિશિષ્ટ ૧ : મૂળ પરમાત્મપંચવિંશતિકા (સંપૂર્ણ ૨૫ શ્લોકો અને યશોરશ્મિ ભાવાનુવાદ)</strong></li>')
+html_parts.append('<li><strong>પરિશિષ્ટ ૨ : પરમાત્મપંચવિંશતિકા — સંપૂર્ણ ૨૫ ગુર્જર કાવ્ય</strong></li>')
 html_parts.append('</ul></div>')
+
+# 7 Mangalacharana Shlokas
+if "mangalacharana" in fm:
+    html_parts.append(f'<div class="page-break"><h1 style="text-align:center;">{md_to_html(fm["mangalacharana"]["title"])}</h1>')
+    for m_sh in fm["mangalacharana"]["shlokas"]:
+        html_parts.append(f'<div class="shloka-box">{md_to_html(m_sh["sa"])}</div><p style="text-align:center; color:#444; margin-bottom:14px;">{md_to_html(m_sh["gu"])}</p>')
+    html_parts.append('</div>')
 
 # Shlokas 1-25
 for s in shlokas:
     html_parts.append('<div class="page-break">')
     html_parts.append(f'<div class="shloka-num">શ્લોક {s["num"]}</div>')
     html_parts.append(f'<h2 class="shloka-title">{md_to_html(s["title"])}</h2>')
-    html_parts.append(f'<h3 class="sec-sa">संस्कृत अवतरणिका</h3><p>{md_to_html(s["avataranika_sa"])}</p>')
-    html_parts.append(f'<h3 class="sec-gu">અવતરણિકાનો ગુજરાતી અનુવાદ</h3><p>{md_to_html(s["avataranika_gu"])}</p>')
-    html_parts.append(f'<h3 class="sec-sa" style="text-align:center;">मूल संस्कृत श्लोकः</h3><div class="shloka-box">{md_to_html(s["shloka"])}</div>')
-    html_parts.append(f'<h3 class="sec-sa" style="text-align:center; color:#8B4513;">ગુર્જર કાવ્ય (દોહરો)</h3><div class="kavya-box">{md_to_html(s["gurjar_kavya"])}</div>')
-    html_parts.append(f'<h3 class="sec-gu">સરળ ભાવાનુવાદ</h3><div class="bhav-box">{md_to_html(s["bhavanuvada"])}</div>')
-    html_parts.append(f'<h3 class="sec-sa">संस्कृत वृत्तिः (अन्वयार्थ-क्रमेण)</h3>{vritti_to_html(s["vritti_sa"])}')
-    html_parts.append(f'<h3 class="sec-gu">સંસ્કૃત વૃત્તિનો ગુજરાતી અનુવાદ</h3>{vritti_to_html(s["vritti_gu"])}')
+    html_parts.append(f'<h3 class="sec-sa">अवतरणिका</h3><p>{md_to_html(s["avataranika_sa"])}</p>')
+    html_parts.append(f'<h3 class="sec-gu">અવતરણિકાનો અનુવાદ</h3><p>{md_to_html(s["avataranika_gu"])}</p>')
+    html_parts.append(f'<h3 class="sec-sa" style="text-align:center;">मूल श्लोकः</h3><div class="shloka-box">{md_to_html(s["shloka"])}</div>')
+    html_parts.append(f'<h3 class="sec-sa" style="text-align:center; color:#8B4513;">ગુર્જર કાવ્ય</h3><div class="kavya-box">{md_to_html(s["gurjar_kavya"])}</div>')
+    html_parts.append(f'<h3 class="sec-gu">યશોરશ્મિ ભાવાનુવાદ</h3><div class="bhav-box">{md_to_html(s["bhavanuvada"])}</div>')
+    html_parts.append(f'<h3 class="sec-sa">परमरसवृत्तिः</h3>{vritti_to_html(s["vritti_sa"])}')
+    html_parts.append(f'<h3 class="sec-gu">પરમરસવૃત્તિનો અનુવાદ</h3>{vritti_to_html(s["vritti_gu"])}')
     html_parts.append('<div class="sadhana-box"><h3 class="sec-sa" style="margin-top:0;">વ્યાવહારિક સાધના ખંડ</h3>')
-    html_parts.append('<h4>૩ સાધના પ્રયોગો :</h4><ol>' + "".join([f"<li>{md_to_html(x)}</li>" for x in s["sadhana_prayog"]]) + '</ol>')
+    prayog_lis = []
+    for i, x in enumerate(s["sadhana_prayog"], 1):
+        if ":" in x:
+            hd, tl = x.split(":", 1)
+            prayog_lis.append(f'<li style="list-style-type:none; margin-left:-14px;"><strong>{i}. {md_to_html(hd.strip())}:</strong>{md_to_html(tl)}</li>')
+        else:
+            prayog_lis.append(f'<li style="list-style-type:none; margin-left:-14px;"><strong>{i}.</strong> {md_to_html(x)}</li>')
+    html_parts.append('<h4>૩ સાધના પ્રયોગો :</h4><ol>' + "".join(prayog_lis) + '</ol>')
     html_parts.append('<h4>૫ આત્મપ્રશ્નો :</h4><ol>' + "".join([f"<li>{md_to_html(x)}</li>" for x in s["atmaprashna"]]) + '</ol>')
     html_parts.append('<h4>૫ સાધના સૂત્રો (પંચલાઇન) :</h4><ol>' + "".join([f"<li><strong>{md_to_html(x)}</strong></li>" for x in s["sadhana_sutra"]]) + '</ol>')
     html_parts.append('</div></div>')
 
 # Parishishta 1
-html_parts.append('<div class="page-break"><h1 style="text-align:center;">પરિશિષ્ટ ૧ : મૂળ પરમાત્મપંચવિંશતિકા (સંપૂર્ણ ૨૫ શ્લોકો અને ભાવાનુવાદ)</h1>')
+html_parts.append('<div class="page-break"><h1 style="text-align:center;">પરિશિષ્ટ ૧ : મૂળ પરમાત્મપંચવિંશતિકા (સંપૂર્ણ ૨૫ શ્લોકો અને યશોરશ્મિ ભાવાનુવાદ)</h1>')
 for s in shlokas:
     html_parts.append(f'<div class="shloka-box">{md_to_html(s["shloka"])}</div><div class="bhav-box">{md_to_html(s["bhavanuvada"])}</div>')
 html_parts.append('</div>')
 
 # Parishishta 2
-html_parts.append('<div><h1 style="text-align:center;">પરિશિષ્ટ ૨ : પરમાત્મપંચવિંશતિકા — સંપૂર્ણ ૨૫ ગુર્જર કાવ્ય (દોહરા)</h1>')
+html_parts.append('<div><h1 style="text-align:center;">પરિશિષ્ટ ૨ : પરમાત્મપંચવિંશતિકા — સંપૂર્ણ ૨૫ ગુર્જર કાવ્ય</h1>')
 for s in shlokas:
-    html_parts.append(f'<div class="shloka-num" style="margin-top:10px;">દોહરો {s["num"]}</div><div class="kavya-box">{md_to_html(s["gurjar_kavya"])}</div>')
+    html_parts.append(f'<div class="shloka-num" style="margin-top:10px;">કાવ્ય {s["num"]}</div><div class="kavya-box">{md_to_html(s["gurjar_kavya"])}</div>')
 html_parts.append('</div></body></html>')
 
 html_path = os.path.join(BASE, "Paramatma_Panchavimshatika_Complete.html")
@@ -375,6 +403,13 @@ with open(html_path, "w", encoding="utf-8") as f:
 print("Saved HTML:", html_path)
 
 pdf_path = os.path.join(BASE, "Paramatma_Panchavimshatika_Complete.pdf")
+tmp_pdf = os.path.join(BASE, "_tmp_complete.pdf")
 chrome_exe = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
-subprocess.run([chrome_exe, "--headless", "--disable-gpu", f"--print-to-pdf={pdf_path}", "--no-pdf-header-footer", html_path], check=True)
-print("Saved PDF:", pdf_path)
+subprocess.run([chrome_exe, "--headless", "--disable-gpu", f"--print-to-pdf={tmp_pdf}", "--no-pdf-header-footer", html_path], check=True)
+try:
+    os.replace(tmp_pdf, pdf_path)
+    print("Saved PDF:", pdf_path)
+except PermissionError:
+    fallback_pdf = os.path.join(BASE, "Paramatma_Panchavimshatika_Complete_Updated.pdf")
+    os.replace(tmp_pdf, fallback_pdf)
+    print("LOCKED ORIGINAL PDF! Saved updated PDF to:", fallback_pdf)
